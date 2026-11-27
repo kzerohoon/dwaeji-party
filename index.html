@@ -278,7 +278,7 @@ function chips(box, list, isOn, onClick) {
   }));
 }
 function drawPicks() {
-  chips($('placeChips'), PLACES, k => pick.place === k, k => pick.place = k);
+  chips($('placeChips'), PLACES, k => pick.place === k, k => pick.place = pick.place === k ? '' : k); // 다시 누르면 선택 해제
   chips($('dateChips'), DATES, k => pick.dates.includes(k), k => pick.dates = pick.dates.includes(k) ? pick.dates.filter(d => d !== k) : pick.dates.concat(k));
 }
 function bars(box, list, voters) {
