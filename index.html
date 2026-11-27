@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15110e">
+<title>돼지파티 · 1월 1박2일</title>
+<style>
+  :root {
+    --bg:#15110e; --card:#211b17; --card2:#2a221d; --line:#352b25; --ink:#f4ede6; --sub:#a8998d;
+    --ember:#ff7a2f; --ember2:#ffb04a; --ember-soft:rgba(255,122,47,.14); --err:#ff6b6b;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  body { margin:0; color:var(--ink); font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:radial-gradient(120% 60% at 50% -10%, rgba(255,122,47,.18), transparent 60%), var(--bg); min-height:100vh; }
+  a { color:var(--ember2); }
+  header { max-width:640px; margin:0 auto; padding:calc(22px + env(safe-area-inset-top)) 20px 6px; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  header h1 { margin:0; font-size:30px; letter-spacing:-.5px; }
+  header p { margin:2px 0 0; color:var(--sub); font-size:14px; }
+  .dday { flex:none; text-align:right; }
+  .dday b { display:block; font-size:26px; line-height:1.1; background:linear-gradient(90deg,var(--ember),var(--ember2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .dday span { color:var(--sub); font-size:12px; }
+  main { max-width:640px; margin:0 auto; padding:8px 14px calc(96px + env(safe-area-inset-bottom)); }
+  .view { display:none; animation:fade .2s ease; }
+  .view.on { display:block; }
+  @keyframes fade { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  h2 { margin:18px 4px 10px; font-size:20px; }
+  h3 { margin:0 0 10px; font-size:15px; color:var(--sub); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:12px 0; }
+  .sub { color:var(--sub); font-size:13px; }
+  select, input { font:inherit; color:var(--ink); background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; outline:none; }
+  select:focus, input:focus { border-color:var(--ember); }
+  input[type=checkbox] { width:22px; height:22px; padding:0; accent-color:var(--ember); flex:none; }
+  button { font:inherit; border:0; border-radius:12px; padding:12px 18px; cursor:pointer; color:#1a120c; font-weight:700;
+    background:linear-gradient(90deg,var(--ember),var(--ember2)); }
+  button.ghost { background:var(--card2); color:var(--ink); font-weight:500; border:1px solid var(--line); }
+  button:disabled { opacity:.5; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { background:var(--card2); color:var(--ink); border:1px solid var(--line); font-weight:500; padding:9px 15px; border-radius:99px; }
+  .chip[aria-pressed=true] { background:var(--ember-soft); border-color:var(--ember); color:var(--ember2); font-weight:700; }
+  .field { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .field > span { color:var(--sub); font-size:14px; flex:none; }
+  .field select { flex:1; }
+  .actions { display:flex; gap:8px; margin-top:16px; }
+  .actions button:first-child { flex:1; }
+  .msg { min-height:1.5em; font-size:14px; margin-top:8px; color:var(--ember2); }
+  .msg.err { color:var(--err); }
+  .bar { margin:12px 0; }
+  .bar .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .bar .top b { font-size:15px; }
+  .bar .top em { font-style:normal; color:var(--sub); font-size:13px; }
+  .bar.lead .top em { color:var(--ember2); font-weight:700; }
+  .track { height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin:6px 0 4px; }
+  .fill { height:100%; border-radius:99px; background:#5a4a40; transition:width .4s; }
+  .bar.lead .fill { background:linear-gradient(90deg,var(--ember),var(--ember2)); box-shadow:0 0 12px rgba(255,122,47,.6); }
+  .who { color:var(--sub); font-size:12px; min-height:1em; }
+  .place { padding:0; overflow:hidden; }
+  .place .head { padding:16px 16px 12px; background:linear-gradient(135deg,rgba(255,122,47,.16),transparent 70%); display:flex; justify-content:space-between; align-items:baseline; }
+  .place .head b { font-size:20px; }
+  .place .head span { color:var(--ember2); font-size:13px; }
+  .place dl { margin:0; padding:4px 16px 12px; display:grid; grid-template-columns:52px 1fr; gap:8px 12px; font-size:14px; }
+  .place dt { color:var(--sub); }
+  .place dd { margin:0; }
+  .place .check { margin:0 12px 12px; padding:10px 12px; border-radius:12px; background:var(--card2); font-size:13px; color:#d8cbc0; }
+  .place .check strong { color:var(--ember2); }
+  .route { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .route:last-child { border-bottom:0; }
+  .route b { font-size:16px; }
+  .route .time { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .route .time small { font-size:13px; color:var(--sub); font-weight:400; margin-left:4px; }
+  .route a { flex:none; text-decoration:none; font-size:13px; padding:8px 12px; border-radius:10px; background:var(--card2); border:1px solid var(--line); color:var(--ink); }
+  .cost { display:flex; gap:6px; margin:8px 0; }
+  .cost input:first-child { flex:1; min-width:0; }
+  .cost input[type=number] { width:118px; text-align:right; }
+  .cost button { padding:0 14px; }
+  .total { display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+  .total .big { font-size:28px; font-weight:800; color:var(--ember2); }
+  .nums { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .nums label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--sub); }
+  .nums input { width:100%; }
+  .shop { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; text-align:center; }
+  .shop div { background:var(--card2); border-radius:12px; padding:10px 4px; }
+  .shop b { display:block; font-size:20px; color:var(--ember2); }
+  .shop span { font-size:12px; color:var(--sub); }
+  .row { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row .name { flex:1; }
+  .row.done .name { color:var(--sub); text-decoration:line-through; }
+  .row select { padding:6px 8px; font-size:13px; max-width:120px; }
+  ul.plain { margin:0; padding-left:18px; }
+  ul.plain li { margin:6px 0; }
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:10; background:rgba(21,17,14,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .tabs div { max-width:640px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); }
+  .tabs a { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; color:var(--sub); text-decoration:none; font-size:12px; border-radius:12px; }
+  .tabs a svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tabs a.on { color:var(--ember2); }
+  .demo { background:#3a2a10; color:#ffcf7a; font-size:12px; text-align:center; padding:6px; }
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>시험 모드: 구글 시트에 연결하지 않고 이 기기에만 저장됩니다.</div>
+<header>
+  <div><h1>돼지파티</h1><p>95년생 1월 1박2일 · 바베큐 + 지역 음식</p></div>
+  <div class="dday" id="dday"></div>
+</header>
+
+<main>
+  <section class="view" id="v-vote">
+    <div class="card">
+      <div class="field"><span>내 이름</span><select id="me"></select></div>
+      <h3>가고 싶은 곳 · 1곳</h3>
+      <div class="chips" id="placeChips"></div>
+      <h3 style="margin-top:16px">갈 수 있는 날짜 · 여러 개</h3>
+      <div class="chips" id="dateChips"></div>
+      <div class="actions"><button id="saveVote">투표 저장</button><button class="ghost" id="reload" aria-label="새로고침">↻</button></div>
+      <div class="msg" id="voteMsg"></div>
+    </div>
+    <div class="card"><h3>후보지</h3><div id="placeResult"></div></div>
+    <div class="card"><h3>날짜</h3><div id="dateResult"></div><p class="sub" id="notVoted" style="margin:8px 0 0"></p></div>
+  </section>
+
+  <section class="view" id="v-places">
+    <h2>후보지 5곳</h2>
+    <p class="sub" style="margin:0 4px">요금·일정은 지난 시즌(2025~26) 기준. 2027년 1월 일정은 대부분 12월에 나옵니다.</p>
+    <div id="placeCards"></div>
+  </section>
+
+  <section class="view" id="v-route">
+    <h2>이동시간</h2>
+    <div class="card">
+      <div class="field"><span>출발</span><select id="origin"></select></div>
+      <div id="routes"></div>
+    </div>
+    <p class="sub" style="margin:0 4px">승용차, 막히지 않을 때 대략. '길찾기'를 누르면 네이버 지도에서 실시간으로 볼 수 있어요. 제주는 공항까지 + 비행 약 1시간(사천·군산은 편수 적음).</p>
+  </section>
+
+  <section class="view" id="v-calc">
+    <h2>N빵</h2>
+    <div class="card">
+      <div class="field"><span>인원</span><input type="number" id="people" min="1" value="7" style="width:90px"><span>명</span></div>
+      <div id="costs"></div>
+      <button class="ghost" id="addCost" style="width:100%;margin-top:4px">+ 항목 추가</button>
+      <div class="total"><span class="sub">합계 <b id="costSum" style="color:var(--ink)">0</b>원</span><span>1인 <span class="big" id="perPerson">0</span>원</span></div>
+    </div>
+    <h2>장보기 양</h2>
+    <div class="card">
+      <div class="nums">
+        <label>고기 1인(g)<input type="number" id="meat" value="400" step="50"></label>
+        <label>소주 1인(병)<input type="number" id="soju" value="1.5" step="0.5"></label>
+        <label>맥주 1인(캔)<input type="number" id="beer" value="3"></label>
+      </div>
+      <div class="shop" id="shopping"></div>
+    </div>
+    <p class="sub" style="margin:0 4px">계산은 이 기기에서만 됩니다. 총무가 계산해서 공유하세요.</p>
+  </section>
+
+  <section class="view" id="v-prep">
+    <h2>준비물 담당</h2>
+    <div class="card"><div id="itemList"></div><div class="msg" id="itemMsg"></div></div>
+    <h2>숙소 예약 전 확인</h2>
+    <div class="card" id="stayList"></div>
+    <h2>플랜 B</h2>
+    <div class="card">
+      <ul class="plain">
+        <li>얼음축제는 날이 따뜻하면 취소·축소 → 출발 3일 전 공식 안내 확인</li>
+        <li>루지·패러글라이딩은 비·강풍이면 중단 (패러글라이딩은 환불)</li>
+        <li>실내: 볼링, 당구, 스크린골프·야구, 노래방, 찜질방</li>
+        <li>다 막히면 시장 구경 + 포장 늘려서 숙소 파티</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs"><div>
+  <a href="#vote" data-tab="vote"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>투표</a>
+  <a href="#places" data-tab="places"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>후보지</a>
+  <a href="#route" data-tab="route"><svg viewBox="0 0 24 24"><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></svg>이동</a>
+  <a href="#calc" data-tab="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>계산</a>
+  <a href="#prep" data-tab="prep"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>준비</a>
+</div></nav>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzrotvPaM3YkrutwN-YJltClzcEvW2DTM1EocvCfXIWJMtv-c8CThgejSfx9g8yictb2Q/exec';
+
+const PLACES = [
+  { key:'tongyeong', name:'통영', tag:'루지 + 굴', fun:'스카이라인 루지 (3.8km 트랙)',
+    dinner:'굴(1월 제철) 생굴·굴찜, 굴 한 망 사서 그릴에 굴구이 / 중앙시장 회 포장 / 충무김밥, 꿀빵(야식)',
+    hangover:'서호시장 시락국, 복국, 우짜(우동+짜장)',
+    check:'루지 10:00~18:00(입장 마감 17:30), 연중무휴, 3회권 약 3만원. 비 오면 중단될 수 있음',
+    src:[['루지 정보','https://xn--ok0b236bp0a.com/place/22903']] },
+  { key:'danyang', name:'단양', tag:'패러글라이딩 + 마늘', fun:'패러글라이딩 (설산 위 6~10분 비행), 알파인코스터, 짚와이어',
+    dinner:'구경시장 흑마늘 닭강정, 마늘 떡갈비, 마늘순대 포장 + 바베큐',
+    hangover:'올갱이 해장국, 쏘가리 매운탕',
+    check:'패러글라이딩 1인 약 9~11만원, 사전 전화 예약, 날씨 나쁘면 취소(환불). <strong>체중 95kg 이상 탑승 불가</strong>',
+    src:[['패러글라이딩','https://www.waug.com/magazines/761']] },
+  { key:'pocheon', name:'포천', tag:'얼음축제 + 이동갈비', fun:'백운계곡 동장군축제: 눈썰매, 얼음낚시, 이글루',
+    dinner:'이동갈비 포장해서 그대로 그릴에 / 이동막걸리',
+    hangover:'의정부 부대찌개 (돌아가는 길, 약 40분)',
+    check:'지난 시즌 12/20~2/22, 09:00~17:00, 입장 3,000원(2,000원 먹거리권). 다음 시즌 일정 미발표',
+    src:[['축제 기사','https://www.heraldk.com/article/2025122217401859592']] },
+  { key:'cheongyang', name:'청양·홍성', tag:'눈썰매 + 새조개', fun:'칠갑산 얼음분수축제(알프스마을): 눈썰매, 얼음분수',
+    dinner:'남당항 새조개(겨울 제철) 포장해서 숙소 샤브샤브 + 칼국수 / 홍성 한우 바베큐',
+    hangover:'예산시장 장터국밥',
+    check:'지난 시즌 1/1~2/22 무렵, 입장 12,000원·눈썰매 포함 약 28,800원. 새조개축제 1/17 무렵 시작, 포장 1kg(껍질 제외) 9만원. 알프스마을↔남당항 약 50분',
+    src:[['얼음분수축제','https://travelmapjourney.com/chungyang-chilgapsan-ice-fountain-festival-2026-guide/'],['새조개축제','https://www.khan.co.kr/article/202601071410001/']] },
+  { key:'jeju', name:'제주', tag:'한라산 + 흑돼지', fun:'한라산 눈꽃 등산, 카트 레이싱, 감귤 따기',
+    dinner:'흑돼지 바베큐 / 동문시장 방어회 포장',
+    hangover:'제주식 해장국, 몸국, 고기국수',
+    check:'비행기·렌터카 필요. 한라산(성판악·관음사) 탐방 예약제, 겨울엔 아이젠 필수. 감귤 따기는 1월 운영 농장 확인',
+    src:[] },
+];
+const DATES = [{ key:'d16', name:'1/16(토)', day:'2027-01-16' }, { key:'d23', name:'1/23(토)', day:'2027-01-23' }, { key:'d30', name:'1/30(토)', day:'2027-01-30' }];
+const ORIGINS = [['서울',37.5666,126.9784],['대전',36.3504,127.3845],['김해장유',35.1950,128.8070],['부산',35.1798,129.0750],['창원',35.2280,128.6811],['사천',35.0036,128.0644],['군산',35.9676,126.7366]];
+const DEST = { tongyeong:['통영 루지',34.8285,128.4247], danyang:['단양',36.9846,128.3655], pocheon:['백운계곡',38.0727,127.4136], cheongyang:['청양 알프스마을',36.4269,126.8890] };
+// 출발지 순서: 서울, 대전, 김해장유, 부산, 창원, 사천, 군산
+const TIMES = { tongyeong:['4:20','2:40','1:20','1:40','1:00','0:50','3:20'], danyang:['2:20','2:00','3:20','3:20','3:10','3:30','3:00'],
+  pocheon:['1:30','2:50','5:10','5:20','5:00','5:00','3:30'], cheongyang:['2:20','1:10','3:30','3:50','3:20','3:10','1:10'] };
+const AIRPORT = [['김포공항',37.5583,126.7906,'0:40'],['청주공항',36.7166,127.4991,'0:50'],['김해공항',35.1795,128.9382,'0:30'],['김해공항',35.1795,128.9382,'0:30'],
+  ['김해공항',35.1795,128.9382,'0:40'],['사천공항',35.0886,128.0703,'0:15'],['군산공항',35.9038,126.6158,'0:20']];
+const STAY = ['개별 바베큐장인지, 지붕·바람막이 있는지 (1월 저녁 영하)','그릴·숯 제공 여부와 추가 비용','7명 침구·방 개수','체크인·체크아웃 시간',
+  '주차 대수 (차 여러 대)','포장할 시장·마트까지 거리','밤 소음 규정 (몇 시까지)','취소·환불 규정','난방·온수 상태'];
+
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+const store = { get:(k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set:(k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+
+// ---- 탭 ----
+function showTab() {
+  const t = (location.hash || '#vote').slice(1);
+  const name = ['vote','places','route','calc','prep'].includes(t) ? t : 'vote';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === name));
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', showTab);
+
+// ---- 저장소: 구글 시트(Apps Script) / 시험 모드 ----
+const DEMO = location.protocol === 'file:';
+const api = DEMO ? demoApi() : {
+  getState: async () => unwrap(await fetch(API + '?action=state')),
+  vote: async (name, place, dates) => unwrap(await fetch(API, { method:'POST', body:JSON.stringify({ action:'vote', name, place, dates }) })),
+  saveItem: async (item, owner, done) => unwrap(await fetch(API, { method:'POST', body:JSON.stringify({ action:'item', item, owner, done }) })),
+};
+async function unwrap(res) {
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.state;
+}
+function demoApi() {
+  $('demo').hidden = false;
+  const items = ['숯·착화제','집게·가위·장갑','쌈채소·쌈장·소금','라면·햇반(아침)','술','음료·얼음','종이컵·접시·수저','키친타월·물티슈·쓰레기봉투','보드게임·카드','블루투스 스피커','숙취해소제'];
+  const load = () => store.get('pig-demo', { names:['친구1','친구2','친구3','친구4','친구5','친구6','친구7'], votes:[], items:items.map(item => ({ item, owner:'', done:false })) });
+  const save = s => (store.set('pig-demo', s), s);
+  return {
+    getState: async () => load(),
+    vote: async (name, place, dates) => { const s = load(); s.votes = s.votes.filter(v => v.name !== name).concat({ name, place, dates }); return save(s); },
+    saveItem: async (item, owner, done) => { const s = load(); Object.assign(s.items.find(i => i.item === item), { owner, done }); return save(s); },
+  };
+}
+
+// ---- 투표 ----
+let state = { names:[], votes:[], items:[] };
+let pick = { place:'', dates:[] };
+
+function chips(box, list, isOn, onClick) {
+  box.replaceChildren(...list.map(x => {
+    const b = el('button', { className:'chip', textContent:x.name, type:'button' });
+    b.setAttribute('aria-pressed', isOn(x.key));
+    b.onclick = () => { onClick(x.key); drawPicks(); };
+    return b;
+  }));
+}
+function drawPicks() {
+  chips($('placeChips'), PLACES, k => pick.place === k, k => pick.place = k);
+  chips($('dateChips'), DATES, k => pick.dates.includes(k), k => pick.dates = pick.dates.includes(k) ? pick.dates.filter(d => d !== k) : pick.dates.concat(k));
+}
+function bars(box, list, voters) {
+  const counts = list.map(x => voters(x.key));
+  const top = Math.max(0, ...counts.map(c => c.length));
+  box.replaceChildren(...list.map((x, i) => {
+    const c = counts[i];
+    return el('div', { className:'bar' + (top > 0 && c.length === top ? ' lead' : '') },
+      el('div', { className:'top' }, el('b', { textContent:x.name }), el('em', { textContent:c.length + '표' })),
+      el('div', { className:'track' }, el('div', { className:'fill', style:'width:' + (top ? c.length / top * 100 : 0) + '%' })),
+      el('div', { className:'who', textContent:c.join(' · ') }));
+  }));
+}
+function drawDday() {
+  const n = DATES.map(d => state.votes.filter(v => v.dates.includes(d.key)).length);
+  const best = Math.max(...n);
+  const box = $('dday');
+  if (!best) return box.replaceChildren(el('b', { textContent:'D-?' }), el('span', { textContent:'날짜 투표 중' }));
+  const d = DATES[n.indexOf(best)];
+  const days = Math.ceil((new Date(d.day + 'T00:00:00+09:00') - Date.now()) / 864e5);
+  box.replaceChildren(el('b', { textContent: days > 0 ? 'D-' + days : days === 0 ? 'D-DAY' : '끝!' }), el('span', { textContent:d.name + ' 1등' }));
+}
+function drawAll() {
+  const sel = $('me'), cur = sel.value || store.get('pig-me', '');
+  sel.replaceChildren(el('option', { value:'', textContent: state.names.length ? '선택하세요' : '명단이 비어 있어요' }),
+    ...state.names.map(n => el('option', { value:n, textContent:n })));
+  sel.value = state.names.includes(cur) ? cur : '';
+  bars($('placeResult'), PLACES, k => state.votes.filter(v => v.place === k).map(v => v.name));
+  bars($('dateResult'), DATES, k => state.votes.filter(v => v.dates.includes(k)).map(v => v.name));
+  const voted = state.votes.map(v => v.name);
+  const left = state.names.filter(n => !voted.includes(n));
+  $('notVoted').textContent = left.length ? '아직 안 한 사람: ' + left.join(', ') : (state.names.length ? '모두 투표 완료 🔥' : '');
+  drawDday();
+  drawItems();
+}
+function loadMine() {
+  const v = state.votes.find(v => v.name === $('me').value);
+  pick = v ? { place:v.place, dates:v.dates.slice() } : { place:'', dates:[] };
+  drawPicks();
+}
+function msg(id, text, err) { $(id).textContent = text; $(id).className = 'msg' + (err ? ' err' : ''); }
+async function refresh() {
+  msg('voteMsg', '불러오는 중…');
+  try {
+    state = await api.getState(); drawAll(); loadMine(); msg('voteMsg', '');
+    if (state.names.length && !store.get('pig-people-set', false)) { $('people').value = state.names.length; calc(); }
+  } catch (e) { msg('voteMsg', '불러오지 못했어요: ' + (e.message || e), true); }
+}
+$('me').onchange = () => { store.set('pig-me', $('me').value); loadMine(); };
+$('reload').onclick = refresh;
+$('saveVote').onclick = async () => {
+  const me = $('me').value;
+  if (!me) return msg('voteMsg', '내 이름을 먼저 골라주세요', true);
+  if (!pick.place) return msg('voteMsg', '가고 싶은 곳을 하나 골라주세요', true);
+  $('saveVote').disabled = true; msg('voteMsg', '저장 중…');
+  try { state = await api.vote(me, pick.place, pick.dates); drawAll(); msg('voteMsg', '저장했어요 ✔'); }
+  catch (e) { msg('voteMsg', '저장하지 못했어요: ' + (e.message || e), true); }
+  $('saveVote').disabled = false;
+};
+
+// ---- 준비물 (모두 공유) ----
+function drawItems() {
+  $('itemList').replaceChildren(...state.items.map(it => {
+    const owner = el('select', {}, el('option', { value:'', textContent:'담당 없음' }), ...state.names.map(n => el('option', { value:n, textContent:n })));
+    owner.value = it.owner;
+    const done = el('input', { type:'checkbox', checked:it.done, title:'챙김' });
+    owner.onchange = done.onchange = async () => {
+      owner.disabled = done.disabled = true;
+      try { state = await api.saveItem(it.item, owner.value, done.checked); drawItems(); msg('itemMsg', ''); }
+      catch (e) { msg('itemMsg', '저장하지 못했어요: ' + (e.message || e), true); owner.disabled = done.disabled = false; }
+    };
+    return el('div', { className:'row' + (it.done ? ' done' : '') }, done, el('span', { className:'name', textContent:it.item }), owner);
+  }));
+}
+
+// ---- 후보지 ----
+$('placeCards').replaceChildren(...PLACES.map(p => {
+  const dl = el('dl');
+  for (const [k, v] of [['놀거리', p.fun], ['저녁', p.dinner], ['해장', p.hangover]]) dl.append(el('dt', { textContent:k }), el('dd', { textContent:v }));
+  const check = el('div', { className:'check' });
+  check.innerHTML = '출발 전 확인 · ' + p.check; // 직접 쓴 고정 문구만
+  for (const [t, u] of p.src) check.append(' · ', el('a', { href:u, textContent:t, target:'_blank', rel:'noopener' }));
+  return el('div', { className:'card place' }, el('div', { className:'head' }, el('b', { textContent:p.name }), el('span', { textContent:p.tag })), dl, check);
+}));
+
+// ---- 이동시간 ----
+function naver(o, d) {
+  const q = new URLSearchParams({ menu:'route', sname:o[0], sx:o[2], sy:o[1], ename:d[0], ex:d[2], ey:d[1], pathType:'0', showMap:'true' });
+  return 'https://m.map.naver.com/route.nhn?' + q;
+}
+$('origin').replaceChildren(...ORIGINS.map((o, i) => el('option', { value:i, textContent:o[0] })));
+$('origin').value = store.get('pig-origin', 0);
+function drawRoutes() {
+  const i = Number($('origin').value), o = ORIGINS[i];
+  store.set('pig-origin', i);
+  $('routes').replaceChildren(...PLACES.map(p => {
+    let time, link;
+    if (p.key === 'jeju') {
+      const a = AIRPORT[i];
+      time = el('div', { className:'time' }, a[3], el('small', { textContent:a[0] + '까지 + ✈1:00' }));
+      link = naver(o, a);
+    } else {
+      time = el('div', { className:'time', textContent:TIMES[p.key][i] });
+      link = naver(o, DEST[p.key]);
+    }
+    return el('div', { className:'route' }, el('div', {}, el('b', { textContent:p.name }), time), el('a', { href:link, textContent:'길찾기', target:'_blank', rel:'noopener' }));
+  }));
+}
+$('origin').onchange = drawRoutes;
+drawRoutes();
+
+// ---- 계산기 ----
+const costs = store.get('pig-costs', [['숙소', 0], ['장보기(고기·술)', 0], ['포장 음식', 0], ['놀거리 이용료', 0], ['기름값·톨비', 0]]);
+function drawCosts() {
+  $('costs').replaceChildren(...costs.map((c, i) => {
+    const name = el('input', { type:'text', value:c[0], placeholder:'항목' });
+    const amt = el('input', { type:'number', value:c[1] || '', placeholder:'금액', min:0, step:1000, inputMode:'numeric' });
+    name.oninput = () => { c[0] = name.value; calc(); };
+    amt.oninput = () => { c[1] = Number(amt.value) || 0; calc(); };
+    const del = el('button', { className:'ghost', textContent:'×', type:'button', onclick:() => { costs.splice(i, 1); drawCosts(); } });
+    return el('div', { className:'cost' }, name, amt, del);
+  }));
+  calc();
+}
+function calc() {
+  store.set('pig-costs', costs);
+  const n = Math.max(1, Number($('people').value) || 1);
+  const sum = costs.reduce((s, c) => s + (Number(c[1]) || 0), 0);
+  $('costSum').textContent = sum.toLocaleString('ko-KR');
+  $('perPerson').textContent = (Math.ceil(sum / n / 100) * 100).toLocaleString('ko-KR'); // 100원 단위 올림
+  const shop = [[(n * (Number($('meat').value) || 0) / 1000).toFixed(1), 'kg 고기'], [Math.ceil(n * (Number($('soju').value) || 0)), '병 소주'], [Math.ceil(n * (Number($('beer').value) || 0)), '캔 맥주']];
+  $('shopping').replaceChildren(...shop.map(([v, u]) => el('div', {}, el('b', { textContent:v }), el('span', { textContent:u }))));
+}
+$('addCost').onclick = () => { costs.push(['', 0]); drawCosts(); };
+for (const id of ['people', 'meat', 'soju', 'beer']) $(id).oninput = calc;
+$('people').addEventListener('input', () => store.set('pig-people-set', true));
+drawCosts();
+
+// ---- 숙소 확인 (이 기기) ----
+const stayDone = new Set(store.get('pig-stay', []));
+$('stayList').replaceChildren(...STAY.map((s, i) => {
+  const cb = el('input', { type:'checkbox', checked:stayDone.has(i) });
+  const row = el('label', { className:'row' + (cb.checked ? ' done' : '') }, cb, el('span', { className:'name', textContent:s }));
+  cb.onchange = () => { cb.checked ? stayDone.add(i) : stayDone.delete(i); row.className = 'row' + (cb.checked ? ' done' : ''); store.set('pig-stay', [...stayDone]); };
+  return row;
+}));
+
+showTab();
+drawPicks();
+refresh();
+</script>
+</body>
+</html>
