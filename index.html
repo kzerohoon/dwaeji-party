@@ -44,6 +44,7 @@
   .field select { flex:1; }
   .actions { display:flex; gap:8px; margin-top:16px; }
   .actions button:first-child { flex:1; }
+  .golink { display:block; text-align:center; margin:16px 4px 8px; padding:14px; border-radius:12px; background:var(--ember); color:#1a120c; font-weight:700; text-decoration:none; }
   .msg { min-height:1.5em; font-size:14px; margin-top:8px; color:var(--ember2); }
   .msg.err { color:var(--err); }
   .bar { margin:12px 0; }
@@ -107,24 +108,25 @@
 </header>
 
 <main>
-  <section class="view" id="v-vote">
-    <div class="card">
-      <div class="field"><span>내 이름</span><select id="me"></select></div>
-      <h3>가고 싶은 곳 · 1곳</h3>
-      <div class="chips" id="placeChips"></div>
-      <h3 style="margin-top:16px">갈 수 있는 날짜 · 여러 개</h3>
-      <div class="chips" id="dateChips"></div>
-      <div class="actions"><button id="saveVote">투표 저장</button><button class="ghost" id="reload" aria-label="새로고침">↻</button></div>
-      <div class="msg" id="voteMsg"></div>
-    </div>
-    <div class="card"><h3>후보지</h3><div id="placeResult"></div></div>
-    <div class="card"><h3>날짜</h3><div id="dateResult"></div><p class="sub" id="notVoted" style="margin:8px 0 0"></p></div>
-  </section>
-
   <section class="view" id="v-places">
     <h2>후보지 5곳</h2>
     <p class="sub" style="margin:0 4px">요금·일정은 지난 시즌(2025~26) 기준. 2027년 1월 일정은 대부분 12월에 나옵니다.</p>
     <div id="placeCards"></div>
+    <a class="golink" href="#vote">다 봤으면 투표하러 가기 →</a>
+  </section>
+
+  <section class="view" id="v-vote">
+    <div class="card">
+      <div class="field"><span>내 이름</span><select id="me"></select></div>
+      <h3>가고 싶은 곳 · 1곳 <span class="sub" style="font-weight:400">(안 골라도 돼요)</span></h3>
+      <div class="chips" id="placeChips"></div>
+      <h3 style="margin-top:16px">갈 수 있는 날짜 · 여러 개</h3>
+      <div class="chips" id="dateChips"></div>
+      <div class="actions"><button id="saveVote">투표 저장</button><button class="ghost" id="cancelVote" hidden>투표 취소</button><button class="ghost" id="reload" aria-label="새로고침">↻</button></div>
+      <div class="msg" id="voteMsg"></div>
+    </div>
+    <div class="card"><h3>후보지</h3><div id="placeResult"></div></div>
+    <div class="card"><h3>날짜</h3><div id="dateResult"></div><p class="sub" id="notVoted" style="margin:8px 0 0"></p></div>
   </section>
 
   <section class="view" id="v-route">
@@ -174,8 +176,8 @@
 </main>
 
 <nav class="tabs"><div>
-  <a href="#vote" data-tab="vote"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>투표</a>
   <a href="#places" data-tab="places"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>후보지</a>
+  <a href="#vote" data-tab="vote"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>투표</a>
   <a href="#route" data-tab="route"><svg viewBox="0 0 24 24"><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></svg>이동</a>
   <a href="#calc" data-tab="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>계산</a>
   <a href="#prep" data-tab="prep"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>준비</a>
@@ -233,8 +235,8 @@ const store = { get:(k, d) => { try { return JSON.parse(localStorage.getItem(k))
 
 // ---- 탭 ----
 function showTab() {
-  const t = (location.hash || '#vote').slice(1);
-  const name = ['vote','places','route','calc','prep'].includes(t) ? t : 'vote';
+  const t = (location.hash || '#places').slice(1);
+  const name = ['vote','places','route','calc','prep'].includes(t) ? t : 'places';
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === name));
   scrollTo(0, 0);
@@ -267,6 +269,7 @@ function demoApi() {
 
 // ---- 투표 ----
 let state = { names:[], votes:[], items:[] };
+const real = v => v && (v.place || (v.dates && v.dates.length)); // 취소한 투표는 빈 값으로 남음
 let pick = { place:'', dates:[] };
 
 function chips(box, list, isOn, onClick) {
@@ -308,7 +311,7 @@ function drawAll() {
   sel.value = state.names.includes(cur) ? cur : '';
   bars($('placeResult'), PLACES, k => state.votes.filter(v => v.place === k).map(v => v.name));
   bars($('dateResult'), DATES, k => state.votes.filter(v => v.dates.includes(k)).map(v => v.name));
-  const voted = state.votes.map(v => v.name);
+  const voted = state.votes.filter(real).map(v => v.name);
   const left = state.names.filter(n => !voted.includes(n));
   $('notVoted').textContent = left.length ? '아직 안 한 사람: ' + left.join(', ') : (state.names.length ? '모두 투표 완료 🔥' : '');
   drawDday();
@@ -316,7 +319,8 @@ function drawAll() {
 }
 function loadMine() {
   const v = state.votes.find(v => v.name === $('me').value);
-  pick = v ? { place:v.place, dates:v.dates.slice() } : { place:'', dates:[] };
+  pick = real(v) ? { place:v.place || '', dates:(v.dates || []).slice() } : { place:'', dates:[] };
+  $('cancelVote').hidden = !real(v);
   drawPicks();
 }
 function msg(id, text, err) { $(id).textContent = text; $(id).className = 'msg' + (err ? ' err' : ''); }
@@ -332,11 +336,20 @@ $('reload').onclick = refresh;
 $('saveVote').onclick = async () => {
   const me = $('me').value;
   if (!me) return msg('voteMsg', '내 이름을 먼저 골라주세요', true);
-  if (!pick.place) return msg('voteMsg', '가고 싶은 곳을 하나 골라주세요', true);
+  if (!pick.place && !pick.dates.length) return msg('voteMsg', '후보지나 날짜 중 하나는 골라주세요 (투표를 없애려면 투표 취소)', true);
   $('saveVote').disabled = true; msg('voteMsg', '저장 중…');
-  try { state = await api.vote(me, pick.place, pick.dates); drawAll(); msg('voteMsg', '저장했어요 ✔'); }
+  try { state = await api.vote(me, pick.place, pick.dates); drawAll(); loadMine(); msg('voteMsg', '저장했어요 ✔'); }
   catch (e) { msg('voteMsg', '저장하지 못했어요: ' + (e.message || e), true); }
   $('saveVote').disabled = false;
+};
+
+$('cancelVote').onclick = async () => {
+  const me = $('me').value;
+  if (!me) return;
+  $('cancelVote').disabled = true; msg('voteMsg', '취소 중…');
+  try { state = await api.vote(me, '', []); drawAll(); loadMine(); msg('voteMsg', '투표를 취소했어요. 다시 골라서 저장하면 돼요'); }
+  catch (e) { msg('voteMsg', '취소하지 못했어요: ' + (e.message || e), true); }
+  $('cancelVote').disabled = false;
 };
 
 // ---- 준비물 (모두 공유) ----
